@@ -47,9 +47,11 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
   }
 
   Future<void> _plan() async {
+    final now = DateTime.now();
+    // a date, not "now + 7 days" with the time of day in it
     final draft = Trip.draft(
       widget.destination,
-      start: DateTime.now().add(const Duration(days: 7)),
+      start: DateTime(now.year, now.month, now.day + 7),
     );
     final saved = await Navigator.of(context)
         .pushNamed(Routes.tripForm, arguments: draft);
