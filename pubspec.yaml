@@ -1,5 +1,5 @@
 name: travel_planner
-description: "A new Flutter project."
+description: "Travel planner: find a city, see its weather, plan and keep your trips."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -100,3 +100,18 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#00897B"
+  adaptive_icon_foreground: "assets/icon/foreground.png"
+  remove_alpha_ios: true
+
+flutter_native_splash:
+  color: "#00897B"
+  image: assets/splash/splash.png
+  android_12:
+    image: assets/splash/android12.png
+    color: "#00897B"

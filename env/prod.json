@@ -1,0 +1,6 @@
+{
+  "ENV": "prod",
+  "GEO_HOST": "geocoding-api.open-meteo.com",
+  "WEATHER_HOST": "api.open-meteo.com",
+  "TRIPS_HOST": "6b106eacc997849d0c51c918.mockapi.io"
+}
