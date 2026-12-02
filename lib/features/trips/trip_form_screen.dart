@@ -7,7 +7,13 @@ import 'trip.dart';
 import 'trip_status.dart';
 import 'trip_validators.dart';
 import 'trips_model.dart';
+import '../../core/widgets/save_button.dart';
+import 'widgets/budget_field.dart';
+import 'widgets/date_field.dart';
+import 'widgets/notes_field.dart';
 import 'widgets/discard_dialog.dart';
+import 'widgets/rating_field.dart';
+import 'widgets/status_field.dart';
 
 // create and edit in one screen; pops with the saved Trip from the server
 class TripFormScreen extends StatefulWidget {
@@ -127,75 +133,33 @@ class _TripFormScreenState extends State<TripFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              TextFormField(
+              DateField(
                 controller: _startText,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'First day',
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
+                label: 'First day',
+                icon: Icons.calendar_today,
                 onTap: () => _pickDate(start: true),
-                validator: (_) => validateStartDate(_start),
+                validator: () => validateStartDate(_start),
               ),
-              TextFormField(
+              // checks against the start date, the message shows under this field
+              DateField(
                 controller: _endText,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'Last day',
-                  suffixIcon: Icon(Icons.event),
-                ),
+                label: 'Last day',
+                icon: Icons.event,
                 onTap: () => _pickDate(start: false),
-                validator: (_) => validateEndDate(_start, _end),
+                validator: () => validateEndDate(_start, _end),
               ),
-              TextFormField(
-                controller: _budget,
-                decoration: const InputDecoration(
-                  labelText: 'Budget',
-                  suffixText: '₸',
-                ),
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                validator: validateBudget,
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
+              BudgetField(controller: _budget),
+              StatusField(
+                value: _status,
+                onChanged: (s) => setState(() => _status = s),
               ),
-              DropdownButtonFormField<TripStatus>(
-                initialValue: _status,
-                decoration: const InputDecoration(labelText: 'Status'),
-                items: [
-                  for (final s in TripStatus.values)
-                    DropdownMenuItem(value: s, child: Text(s.label)),
-                ],
-                onChanged: (s) => setState(() => _status = s ?? _status),
-              ),
-              DropdownButtonFormField<int?>(
-                initialValue: _rating,
-                decoration: const InputDecoration(labelText: 'Rating'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('No rating')),
-                  for (var r = 1; r <= 5; r++)
-                    DropdownMenuItem(value: r, child: Text('★' * r)),
-                ],
+              RatingField(
+                value: _rating,
                 onChanged: (r) => setState(() => _rating = r),
               ),
-              TextFormField(
-                controller: _notes,
-                decoration: const InputDecoration(labelText: 'Notes'),
-                maxLines: 3,
-                textInputAction: TextInputAction.done,
-                validator: validateNotes,
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
-              ),
+              NotesField(controller: _notes),
               const SizedBox(height: 24),
-              FilledButton(
-                // null while saving: a double tap sends one request
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Save'),
-              ),
+              SaveButton(busy: _saving, onPressed: _save),
             ],
           ),
         ),

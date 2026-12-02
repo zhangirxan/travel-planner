@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api/api_exception.dart';
-import '../../core/format.dart';
 import '../../core/links.dart';
 import '../../core/routes.dart';
-import '../../core/widgets/api_error_view.dart';
 import '../trips/trip.dart';
 import '../trips/trips_model.dart';
 import 'destination.dart';
 import 'destinations_model.dart';
 import 'forecast.dart';
-import 'widgets/forecast_card.dart';
+import 'widgets/forecast_section.dart';
+import 'widgets/trips_here.dart';
 
 class DestinationDetailScreen extends StatefulWidget {
   const DestinationDetailScreen(this.destination, {super.key});
@@ -80,26 +78,7 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
           if (d.population case final p?) Text('Population $p'),
           if (d.timezone case final tz?) Text('Time zone $tz'),
           const SizedBox(height: 12),
-          FutureBuilder<Forecast>(
-            future: _forecast,
-            builder: (context, snapshot) {
-              final error = snapshot.error;
-              if (error is ApiException) {
-                return SizedBox(
-                  height: 220,
-                  child: ApiErrorView(error, onRetry: _retry),
-                );
-              }
-              final forecast = snapshot.data;
-              if (forecast == null) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              return ForecastCard(forecast);
-            },
-          ),
+          ForecastSection(future: _forecast, onRetry: _retry),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.map_outlined),
@@ -107,21 +86,7 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
             onTap: _openMap,
           ),
           const Divider(),
-          Text(
-            mine.isEmpty
-                ? 'No trips here yet'
-                : 'Your trips here: ${mine.length}',
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          for (final t in mine)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.luggage_outlined),
-              title: Text('${t.nights} nights · ${t.status.label}'),
-              subtitle: Text(ymd(t.startDate)),
-              onTap: () =>
-                  Navigator.of(context).pushNamed(Routes.trip, arguments: t),
-            ),
+          TripsHere(mine),
         ],
       ),
     );
