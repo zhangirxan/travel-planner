@@ -3,6 +3,16 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.1.0+2] — 2026-12-03
+
+### Added
+- Widget tests for settings (dark mode saved to prefs, sign out asks first); 51 tests.
+- docs/: API response screenshots, the release signature, decisions, package verdicts, a planted trace.
+
+### Changed
+- A 404 now says the item is gone from the server and offers Go back.
+- Checked with the largest system font (2.0) on every main screen: no overflow.
+
 ## [1.0.0+1] — 2026-12-03
 
 ### Added
