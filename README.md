@@ -21,7 +21,7 @@ flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build
 Sign in with any email and a password of 8+ characters (the login is fake, the token
 is real secure storage).
 
-Release APK (arm64): see **Releases** → v1.1.0 — install on any Android phone.
+Release APK (arm64): see **Releases** → v1.1.1 — install on any Android phone.
 
 ## Architecture (five lines)
 - `features/<name>/` — model, repository (interface + Http + Fake), ChangeNotifier, screens, per feature: destinations, trips, auth, settings
@@ -51,11 +51,11 @@ Package verdicts: [docs/packages.md](docs/packages.md). A planted crash read lin
 **Demo:** [docs/demo.mp4](docs/demo.mp4) — the main flow in about two minutes (release build, real APIs).
 API responses: [docs/api/](docs/api) · Release signature: [docs/signing.md](docs/signing.md)
 
-## Pre-release checklist (v1.1.0)
+## Pre-release checklist (v1.1.1)
 
 Identity and version
 - [x] applicationId final, reverse-domain — `kz.zhangirxan.travel_planner`
-- [x] version name bumped, +N bumped — `1.0.0+1` → `1.1.0+2`
+- [x] version name bumped, +N bumped — `1.0.0+1` → `1.1.0+2` → `1.1.1+3`
 - [x] app name and icon are mine — "Travel planner", own adaptive icon
 - [x] splash for Android 12+ — flutter_native_splash, `android12.png`
 
@@ -71,7 +71,7 @@ Build and test
 - [x] --obfuscate + --split-debug-info, symbols archived — `releases/1.1.0+2/symbols/` (kept outside git)
 - [ ] installed from the APK on a real phone — `docs/screenshot_about_release.png`
 - [ ] first launch, offline launch, denied permission, rotate — on that phone
-- [x] About shows the right version and host — `1.1.0 (2) · release · prod`, three hosts (end of the demo video)
+- [x] About shows the right version and host — `1.1.1 (3) · release · prod`, three hosts (end of the demo video)
 
 ## Quality
 

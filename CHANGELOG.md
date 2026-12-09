@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.1.1+3] — 2026-12-09
+
+### Changed
+- New app icon (plane, map, travel notebook) and a splash in its colour, Android 12 included.
+
 ## [1.1.0+2] — 2026-12-03
 
 ### Added
