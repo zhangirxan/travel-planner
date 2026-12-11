@@ -30,7 +30,7 @@ class HttpDestinationRepository implements DestinationRepository {
       final json = await _geo.get(
         _geo.uri('/v1/search', {
           'name': query,
-          'count': '20',
+          'count': '30', // more raw matches, the ranking drops the noise
           'language': 'en',
           'format': 'json',
         }),

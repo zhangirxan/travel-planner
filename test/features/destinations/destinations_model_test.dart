@@ -8,9 +8,10 @@ void main() {
   test('search -> items from the repository', () async {
     final m = DestinationsModel(FakeDestinationRepository());
 
-    await m.search('ta');
+    await m.search('a');
 
-    expect(m.items.map((d) => d.name), ['Astana', 'Istanbul', 'Tashkent']);
+    // only names that start with the query, bigger city first
+    expect(m.items.map((d) => d.name), ['Almaty', 'Astana']);
     expect(m.loading, isFalse);
     expect(m.error, isNull);
   });

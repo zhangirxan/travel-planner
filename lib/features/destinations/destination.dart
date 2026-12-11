@@ -10,6 +10,7 @@ class Destination {
     this.region,
     this.population,
     this.timezone,
+    this.featureCode,
   });
 
   final int id;
@@ -21,6 +22,11 @@ class Destination {
   final String? region; // admin1
   final int? population; // missing for small towns
   final String? timezone;
+  // GeoNames kind of place: PPL* = a town or city, AIRP = airport, MT = mountain…
+  final String? featureCode;
+
+  // null (my fakes, old cache) counts as a town
+  bool get isTown => featureCode?.startsWith('PPL') ?? true;
 
   // "KZ" -> 🇰🇿, two regional indicator letters
   String get flag {
@@ -46,6 +52,7 @@ class Destination {
     region: json['admin1'] as String?,
     population: (json['population'] as num?)?.toInt(),
     timezone: json['timezone'] as String?,
+    featureCode: json['feature_code'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +65,7 @@ class Destination {
     'admin1': region,
     'population': population,
     'timezone': timezone,
+    'feature_code': featureCode,
   };
 
   @override

@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.1.2+4] — 2026-12-11
+
+### Fixed
+- City search showed noise: villages, airports, mountains, parks and places that matched only by an alternative name ("istan" brought Korkuteli and Istanbul Airport). Results are now towns whose name starts with the query, 5 000+ people first, biggest first (`destination_ranking.dart`, 4 tests).
+- The launcher cut the icon's edges: the adaptive icon shows only the centre two thirds of its layer, so the artwork now sits inside that part.
+
 ## [1.1.1+3] — 2026-12-09
 
 ### Changed

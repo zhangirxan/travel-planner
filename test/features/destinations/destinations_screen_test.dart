@@ -41,7 +41,7 @@ void main() {
 
   testWidgets('results: a list on a phone, a grid from 600 px', (tester) async {
     final m = DestinationsModel(FakeDestinationRepository());
-    await m.search('ta');
+    await m.search('as');
 
     // a phone: 1080 x 2400 px at 3x = 360 dp wide
     tester.view.physicalSize = const Size(1080, 2400);

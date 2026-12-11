@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
 import 'destination.dart';
+import 'destination_ranking.dart';
 import 'destination_repository.dart';
 import 'forecast.dart';
 
@@ -51,7 +52,8 @@ class DestinationsModel extends ChangeNotifier {
     try {
       final r = await _repo.search(query);
       if (id != _request) return; // a newer search started meanwhile
-      items = r.items;
+      // the API's raw matches are noisy; keep towns that start with the query
+      items = rankDestinations(query, r.items);
       fromCache = r.fromCache;
       savedAt = r.savedAt;
     } on ApiException catch (e) {

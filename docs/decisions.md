@@ -17,3 +17,4 @@ what I rejected, why.
 12. **Badge count with `select`**, not `watch` — the badge rebuilds only when the count changes, not on every filter tap. *Zhangirkhan*
 13. **Forecast Future stored in State (initState)**, not created in build — a rebuild must not refetch the weather. *Zhangirkhan*
 14. **Dates without time of day** (`DateTime(y, m, d)`), not `now + 7 days` — the first real POST to MockAPI stored `19:34:01` as the time of a field that means a calendar day. *Zhangirkhan*
+15. **Filter and sort the city search on my side** (towns only, name starts with the query, 5 000+ people first, biggest first), not show the API's raw list — Open-Meteo matches alternative names and returns airports and mountains; a traveller typing "istan" means Istanbul. If only small places match, they are shown rather than nothing. *Zhangirkhan*
