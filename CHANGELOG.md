@@ -3,6 +3,16 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.2.3+8] — 2026-12-11
+
+### Fixed
+- "saint petersburg" showed a US village of 400 people: when no big town starts with the query, big towns found by another name come first (St Petersburg, 5.3 M).
+- Search in Cyrillic ("москва") found nothing with no hint: the API only knows Latin names, the empty view now says to try English.
+- A reused list tile could keep the previous city's photo after a new search or another filter (`CityPhoto.didUpdateWidget`, widget test).
+- Light theme: the collapsed photo app bar was white text on mint — now a dark bar in both themes.
+- Phone turned sideways: the empty view's text was pushed off screen, error views didn't scroll.
+- "Started 2277 days ago" for a trip that ended years ago: now "Trip in progress · 1 day left", "Last day today", "Ended 3 days ago".
+
 ## [1.2.2+7] — 2026-12-11
 
 ### Added

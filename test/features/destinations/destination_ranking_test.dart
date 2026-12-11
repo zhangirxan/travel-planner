@@ -53,4 +53,13 @@ void main() {
     expect(foldName('Istán'), 'istan');
     expect(foldName('Tōkyō'), 'tokyo');
   });
+
+  test('saint petersburg: the big city by another name beats a village', () {
+    final shown = rankDestinations('saint petersburg', [
+      _d(1, 'St Petersburg', population: 5351935, code: 'PPLA'),
+      _d(2, 'Saint Petersburg', population: 400),
+    ]);
+
+    expect(shown.map((d) => d.name), ['St Petersburg']);
+  });
 }

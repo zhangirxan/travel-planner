@@ -20,14 +20,24 @@ String dateRange(DateTime a, DateTime b) {
   return '${a.day} – $end';
 }
 
-// Trip.daysUntil -> words
-String whenText(int days) => switch (days) {
-  0 => 'Starts today',
-  1 => 'Starts tomorrow',
-  > 1 => 'In $days days',
-  -1 => 'Started yesterday',
-  _ => 'Started ${-days} days ago',
-};
+// before, during or after the trip, in words
+String whenText(DateTime start, DateTime end, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  int daysTo(DateTime d) =>
+      DateTime(d.year, d.month, d.day).difference(today).inDays;
+  final toStart = daysTo(start);
+  final toEnd = daysTo(end);
+  return switch ((toStart, toEnd)) {
+    (0, _) => 'Starts today',
+    (1, _) => 'Starts tomorrow',
+    (> 1, _) => 'In $toStart days',
+    (_, 0) => 'Last day today',
+    (_, 1) => 'Trip in progress · 1 day left',
+    (_, > 0) => 'Trip in progress · $toEnd days left',
+    (_, -1) => 'Ended yesterday',
+    _ => 'Ended ${-toEnd} days ago',
+  };
+}
 
 String nightsText(int n) => n == 1 ? '1 night' : '$n nights';
 

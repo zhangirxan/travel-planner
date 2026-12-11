@@ -62,14 +62,25 @@ class CityPhoto extends StatefulWidget {
 
 class _CityPhotoState extends State<CityPhoto> {
   // set once: a rebuild must not ask Wikipedia again
-  late final Future<String?> _url;
+  late Future<String?> _url;
 
   @override
   void initState() {
     super.initState();
-    // optional: screens in widget tests run without it and show the flag
-    final photos = context.read<PhotoRepository?>();
-    _url = photos?.photoFor(widget.place) ?? Future.value();
+    _url = _load();
+  }
+
+  // optional: screens in widget tests run without it and show the flag
+  Future<String?> _load() =>
+      context.read<PhotoRepository?>()?.photoFor(widget.place) ??
+      Future.value();
+
+  // a list reuses this State for another city (new search, other filter):
+  // the old city's photo must not stay
+  @override
+  void didUpdateWidget(CityPhoto old) {
+    super.didUpdateWidget(old);
+    if (old.place.id != widget.place.id) _url = _load();
   }
 
   @override

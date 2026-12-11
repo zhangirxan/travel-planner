@@ -19,9 +19,12 @@ class EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = actionLabel;
     final action = onAction;
+    // a fifth of the height from the top: 120 px pushed the text off a
+    // phone turned sideways
+    final top = MediaQuery.sizeOf(context).height * 0.12;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(24, 120, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, top, 24, 24),
       children: [
         Icon(icon, size: 56, color: Theme.of(context).hintColor),
         const SizedBox(height: 12),

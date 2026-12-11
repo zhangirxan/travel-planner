@@ -5,16 +5,22 @@ import 'destination.dart';
 // traveller means.
 List<Destination> rankDestinations(String query, List<Destination> found) {
   final q = foldName(query.trim());
+  bool isBig(Destination d) => (d.population ?? 0) >= minPopulation;
   final towns = [
     for (final d in found)
-      if (d.isTown && foldName(d.name).startsWith(q)) d,
+      if (d.isTown) d,
   ];
-  final big = [
+  final named = [
     for (final d in towns)
-      if ((d.population ?? 0) >= minPopulation) d,
+      if (foldName(d.name).startsWith(q)) d,
   ];
-  // only small places match (a resort, a village): show them rather than nothing
-  final shown = big.isNotEmpty ? big : towns;
+  // 1. big towns whose name starts with the query ("istan" -> Istanbul)
+  // 2. big towns found by another name ("saint petersburg" -> St Petersburg)
+  // 3. small places that start with the query (a resort, a village)
+  final steps = [named.where(isBig), towns.where(isBig), named];
+  final shown = steps
+      .firstWhere((s) => s.isNotEmpty, orElse: () => [])
+      .toList();
   return shown
     ..sort((a, b) => (b.population ?? 0).compareTo(a.population ?? 0));
 }

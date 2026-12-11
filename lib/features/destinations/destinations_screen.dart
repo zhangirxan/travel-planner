@@ -85,7 +85,10 @@ class _Results extends StatelessWidget {
     if (m.items.isEmpty) {
       return EmptyView(
         icon: Icons.location_off,
-        text: 'No city called "${m.query}"',
+        // the API only knows Latin names: "москва" finds nothing, "moscow" does
+        text: RegExp('[а-яёәғқңөұүһі]', caseSensitive: false).hasMatch(m.query)
+            ? 'No city called "${m.query}". Try the name in English'
+            : 'No city called "${m.query}"',
         actionLabel: 'Clear the search',
         onAction: onClear,
       );

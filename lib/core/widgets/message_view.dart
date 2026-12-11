@@ -16,18 +16,26 @@ class MessageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final retry = onRetry;
+    // scrolls if it doesn't fit: a phone turned sideways, a big system font
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 56, color: Theme.of(context).colorScheme.error),
-          const SizedBox(height: 12),
-          Text(text, style: Theme.of(context).textTheme.titleMedium),
-          if (retry != null) ...[
-            const SizedBox(height: 16),
-            FilledButton(onPressed: retry, child: const Text('Retry')),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: Theme.of(context).colorScheme.error),
+            const SizedBox(height: 12),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (retry != null) ...[
+              const SizedBox(height: 16),
+              FilledButton(onPressed: retry, child: const Text('Retry')),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -28,7 +28,7 @@ class TripFacts extends StatelessWidget {
               icon: Icons.date_range,
               title: dateRange(t.startDate, t.endDate),
               caption:
-                  '${nightsText(t.nights)} · ${whenText(t.daysUntil(DateTime.now()))}',
+                  '${nightsText(t.nights)} · ${whenText(t.startDate, t.endDate, DateTime.now())}',
             ),
             InfoRow(
               icon: Icons.account_balance_wallet_outlined,

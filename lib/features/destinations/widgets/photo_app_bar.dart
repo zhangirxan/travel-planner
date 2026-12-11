@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../destination.dart';
 import 'city_photo.dart';
@@ -21,7 +22,12 @@ class PhotoAppBar extends StatelessWidget {
     return SliverAppBar(
       pinned: true,
       expandedHeight: 240,
+      // white text and icons in both themes, so the bar stays dark when
+      // collapsed: in the light theme it was white on mint, unreadable
       foregroundColor: Colors.white,
+      backgroundColor: const Color(0xFF17322E),
+      surfaceTintColor: Colors.transparent,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       actions: actions,
       flexibleSpace: FlexibleSpaceBar(
         title: Text(

@@ -18,9 +18,20 @@ void main() {
   });
 
   test('whenText, nightsText, people, money', () {
-    expect(whenText(6), 'In 6 days');
-    expect(whenText(1), 'Starts tomorrow');
-    expect(whenText(-3), 'Started 3 days ago');
+    final today = DateTime(
+      2026,
+      12,
+      11,
+      18,
+      30,
+    ); // the time of day must not matter
+    String when(int a, int b) =>
+        whenText(DateTime(2026, 12, 11 + a), DateTime(2026, 12, 11 + b), today);
+    expect(when(6, 9), 'In 6 days');
+    expect(when(1, 3), 'Starts tomorrow');
+    expect(when(-2, 1), 'Trip in progress · 1 day left');
+    expect(when(-2, 3), 'Trip in progress · 3 days left');
+    expect(when(-9, -3), 'Ended 3 days ago');
     expect(nightsText(1), '1 night');
     expect(people(13010112), '13.0 M');
     expect(people(25435), '25 435');
