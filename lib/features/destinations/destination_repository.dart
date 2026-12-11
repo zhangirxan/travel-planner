@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/format.dart';
 import '../../core/api/api_exception.dart';
 import 'destination.dart';
 import 'destinations_cache.dart';
@@ -12,7 +13,12 @@ typedef DestinationsResult = ({
 
 abstract interface class DestinationRepository {
   Future<DestinationsResult> search(String query);
-  Future<Forecast> forecast(Destination destination, {bool fahrenheit = false});
+  // days: the dates of a trip (up to 16 days ahead), null = the next 3 days
+  Future<Forecast> forecast(
+    Destination destination, {
+    bool fahrenheit = false,
+    ({DateTime from, DateTime to})? days,
+  });
 }
 
 // two public Open-Meteo APIs: geocoding for the search, forecast for the weather
@@ -56,15 +62,21 @@ class HttpDestinationRepository implements DestinationRepository {
   Future<Forecast> forecast(
     Destination destination, {
     bool fahrenheit = false,
+    ({DateTime from, DateTime to})? days,
   }) async {
     final json = await _weather.get(
       _weather.uri('/v1/forecast', {
         'latitude': '${destination.latitude}',
         'longitude': '${destination.longitude}',
         'current': 'temperature_2m,weather_code,wind_speed_10m',
-        'daily': 'temperature_2m_max,temperature_2m_min',
+        'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
         'timezone': 'auto',
-        'forecast_days': '3',
+        if (days == null)
+          'forecast_days': '3'
+        else ...{
+          'start_date': ymd(days.from),
+          'end_date': ymd(days.to),
+        },
         // the server converts; the unit comes back in current_units
         if (fahrenheit) 'temperature_unit': 'fahrenheit',
       }),

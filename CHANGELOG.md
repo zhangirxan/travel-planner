@@ -3,6 +3,18 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.3.0+9] — 2026-12-11
+
+### Added
+- **Packing list** on a trip: add, tick, remove; "2 of 5 packed" with a bar. Stored inside the trip on MockAPI as a JSON array.
+- **Expenses**: title, amount, category (stay / food / transport / fun / other). The budget card shows a progress bar, "Spent … · … left", red when over the budget.
+- **Exchange rates**: the budget in USD and in the trip country's currency (open.er-api.com, no key, one request per run).
+- **Countdown on Explore**: the nearest trip that isn't over, on its city photo — "In 6 days", "Trip in progress · 1 day left".
+- **Weather on the trip's dates** when they are within 16 days (Open-Meteo `start_date` / `end_date`), with an icon for every day.
+
+### Changed
+- Checklist and expense changes show at once and go to the server after; if the server refuses, the old trip comes back with a message. Only the last of several quick saves is applied.
+
 ## [1.2.3+8] — 2026-12-11
 
 ### Fixed

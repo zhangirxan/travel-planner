@@ -48,6 +48,9 @@ String people(int n) =>
 // 150000 -> "150 000 ₸"
 String money(double v) => '${_spaced(v.round())} ₸';
 
+// 990.4, "USD" -> "990 USD"
+String moneyIn(double v, String code) => '${_spaced(v.round())} $code';
+
 String _spaced(int n) {
   final digits = n.toString();
   final out = StringBuffer();

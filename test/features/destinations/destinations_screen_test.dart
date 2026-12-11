@@ -4,9 +4,15 @@ import 'package:provider/provider.dart';
 import 'package:travel_planner/features/destinations/destinations_model.dart';
 import 'package:travel_planner/features/destinations/destinations_screen.dart';
 import 'package:travel_planner/features/destinations/fake_destination_repository.dart';
+import 'package:travel_planner/features/trips/fake_trip_repository.dart';
+import 'package:travel_planner/features/trips/trips_model.dart';
 
-Widget _screen(DestinationsModel m) => ChangeNotifierProvider.value(
-  value: m,
+Widget _screen(DestinationsModel m) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider.value(value: m),
+    // never loaded: no trips, no countdown card, the plain hint shows
+    ChangeNotifierProvider(create: (_) => TripsModel(FakeTripRepository())),
+  ],
   child: const MaterialApp(home: DestinationsScreen()),
 );
 

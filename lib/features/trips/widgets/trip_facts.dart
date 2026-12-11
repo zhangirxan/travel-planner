@@ -6,7 +6,7 @@ import '../trip.dart';
 import '../trip_status.dart';
 import 'status_badge.dart';
 
-// the top card of a trip: when, how long, money, status, rating
+// the top card of a trip: when, how long, status, rating (money: BudgetCard)
 class TripFacts extends StatelessWidget {
   const TripFacts(this.trip, {super.key});
 
@@ -15,9 +15,6 @@ class TripFacts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = trip;
-    final perNight = t.nights > 0
-        ? ' · ${money(t.budget / t.nights)} a night'
-        : '';
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -29,11 +26,6 @@ class TripFacts extends StatelessWidget {
               title: dateRange(t.startDate, t.endDate),
               caption:
                   '${nightsText(t.nights)} · ${whenText(t.startDate, t.endDate, DateTime.now())}',
-            ),
-            InfoRow(
-              icon: Icons.account_balance_wallet_outlined,
-              title: money(t.budget),
-              caption: 'Budget$perNight',
             ),
             InfoRow(
               icon: Icons.flag_outlined,

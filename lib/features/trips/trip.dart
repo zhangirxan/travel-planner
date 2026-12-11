@@ -1,4 +1,5 @@
 import '../destinations/destination.dart';
+import 'trip_extras.dart';
 import 'trip_status.dart';
 
 // one trip of mine, stored on MockAPI
@@ -17,6 +18,8 @@ class Trip {
     this.notes,
     this.rating,
     this.status = TripStatus.planned,
+    this.checklist = const [],
+    this.expenses = const [],
   });
 
   // a new trip for a city found in the search
@@ -45,6 +48,10 @@ class Trip {
   final String? notes;
   final int? rating; // 1..5, only after the trip
   final TripStatus status;
+  final List<ChecklistItem> checklist;
+  final List<Expense> expenses;
+
+  double get spent => expenses.fold(0, (sum, e) => sum + e.amount);
 
   int get nights => endDate.difference(startDate).inDays;
 
@@ -68,6 +75,28 @@ class Trip {
   bool isUpcoming(DateTime today) =>
       status != TripStatus.done && daysUntil(today) >= 0;
 
+  // not done and not over yet: the countdown on Explore shows these
+  bool isAhead(DateTime now) =>
+      status != TripStatus.done &&
+      !DateTime(
+        endDate.year,
+        endDate.month,
+        endDate.day,
+      ).isBefore(DateTime(now.year, now.month, now.day));
+
+  // the days of the trip the weather API can forecast: up to 16 days ahead.
+  // null = the trip is over or too far away, show the weather now
+  ({DateTime from, DateTime to})? forecastWindow(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    final last = today.add(const Duration(days: 15));
+    final start = DateTime(startDate.year, startDate.month, startDate.day);
+    final end = DateTime(endDate.year, endDate.month, endDate.day);
+    final from = start.isBefore(today) ? today : start;
+    final to = end.isAfter(last) ? last : end;
+    if (end.isBefore(today) || from.isAfter(last)) return null;
+    return (from: from, to: to);
+  }
+
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
     // MockAPI sends the id as a string
     id: json['id']?.toString(),
@@ -83,6 +112,8 @@ class Trip {
     notes: json['notes'] as String?,
     rating: (json['rating'] as num?)?.toInt(),
     status: TripStatus.fromName(json['status'] as String?),
+    checklist: listFrom(json['checklist'], ChecklistItem.fromJson),
+    expenses: listFrom(json['expenses'], Expense.fromJson),
   );
 
   Map<String, dynamic> toJson() => {
@@ -99,6 +130,8 @@ class Trip {
     'notes': notes,
     'rating': rating,
     'status': status.name,
+    'checklist': [for (final c in checklist) c.toJson()],
+    'expenses': [for (final e in expenses) e.toJson()],
   };
 
   Trip copyWith({
@@ -109,6 +142,8 @@ class Trip {
     String? notes,
     int? rating,
     TripStatus? status,
+    List<ChecklistItem>? checklist,
+    List<Expense>? expenses,
     bool clearId = false,
     bool clearNotes = false,
     bool clearRating = false,
@@ -126,6 +161,8 @@ class Trip {
     notes: clearNotes ? null : notes ?? this.notes,
     rating: clearRating ? null : rating ?? this.rating,
     status: status ?? this.status,
+    checklist: checklist ?? this.checklist,
+    expenses: expenses ?? this.expenses,
   );
 
   @override

@@ -107,6 +107,7 @@ class FakeDestinationRepository implements DestinationRepository {
   Future<Forecast> forecast(
     Destination destination, {
     bool fahrenheit = false,
+    ({DateTime from, DateTime to})? days,
   }) async {
     await _wait();
     // same city -> same weather, so screens and tests are predictable
@@ -118,9 +119,13 @@ class FakeDestinationRepository implements DestinationRepository {
       weatherCode: destination.id % 4,
       windSpeed: 12,
       days: [
-        for (var i = 0; i < 3; i++)
+        for (
+          var i = 0;
+          i < (days == null ? 3 : days.to.difference(days.from).inDays + 1);
+          i++
+        )
           DayForecast(
-            date: DateTime(2026, 12, 20 + i),
+            date: (days?.from ?? DateTime(2026, 12, 20)).add(Duration(days: i)),
             min: base - 4 + i,
             max: base + 3 + i,
           ),

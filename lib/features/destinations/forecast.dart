@@ -38,6 +38,7 @@ class Forecast {
     final dates = daily['time'] as List<dynamic>;
     final mins = daily['temperature_2m_min'] as List<dynamic>;
     final maxs = daily['temperature_2m_max'] as List<dynamic>;
+    final codes = daily['weather_code'] as List<dynamic>?;
     final units = json['current_units'] as Map<String, dynamic>?;
     return Forecast(
       unit: units?['temperature_2m'] as String? ?? '°C',
@@ -50,6 +51,7 @@ class Forecast {
             date: DateTime.parse(dates[i] as String),
             min: (mins[i] as num).toDouble(),
             max: (maxs[i] as num).toDouble(),
+            code: (codes?[i] as num?)?.toInt(),
           ),
       ],
     );

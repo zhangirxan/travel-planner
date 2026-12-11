@@ -36,6 +36,15 @@ class TripsModel extends ChangeNotifier {
   // for the badge on the "My trips" tab
   int get upcomingCount => items.where((t) => t.isUpcoming(_clock())).length;
 
+  // the nearest trip that isn't over: the countdown card on Explore
+  Trip? get next {
+    final ahead = [
+      for (final t in items)
+        if (t.isAhead(_clock())) t,
+    ]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    return ahead.firstOrNull;
+  }
+
   // the join: trips of mine for one city from the catalogue
   List<Trip> tripsFor(int cityId) => [
     for (final t in items)

@@ -11,6 +11,9 @@ import '../destinations/widgets/forecast_card.dart';
 import '../settings/settings_model.dart';
 import 'confirm_delete.dart';
 import 'trip.dart';
+import 'widgets/budget_card.dart';
+import 'widgets/checklist_card.dart';
+import 'widgets/expenses_card.dart';
 import 'widgets/trip_facts.dart';
 import 'trips_model.dart';
 
@@ -28,14 +31,36 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
   late Trip _trip = widget.trip;
   late Future<Forecast> _forecast;
   bool _busy = false;
+  int _saves = 0;
+
+  // the trip's own dates if they are within 16 days, else the weather now
+  late ({DateTime from, DateTime to})? _window;
 
   @override
   void initState() {
     super.initState();
+    _window = _trip.forecastWindow(DateTime.now());
     _forecast = context.read<DestinationsModel>().forecastFor(
       _trip.place,
       fahrenheit: context.read<SettingsModel?>()?.fahrenheit ?? false,
+      days: _window,
     );
+  }
+
+  // checklist and expenses: the screen changes at once, the server follows.
+  // if it says no, the old trip comes back and a message says why
+  Future<void> _update(Trip changed) async {
+    final before = _trip;
+    final id = ++_saves; // three quick ticks = three PUTs, only the last counts
+    setState(() => _trip = changed);
+    try {
+      final saved = await context.read<TripsModel>().save(changed);
+      if (mounted && id == _saves) setState(() => _trip = saved);
+    } on ApiException {
+      if (!mounted || id != _saves) return;
+      setState(() => _trip = before);
+      _say('Not saved, check the connection');
+    }
   }
 
   void _say(String text) =>
@@ -87,7 +112,21 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   const SectionTitle('Notes'),
                   TripNotes(n),
                 ],
-                const SectionTitle('Weather now'),
+                const SectionTitle('Money'),
+                BudgetCard(t),
+                const SizedBox(height: 8),
+                ExpensesCard(
+                  expenses: t.expenses,
+                  onChanged: (e) => _update(t.copyWith(expenses: e)),
+                ),
+                const SectionTitle('Packing list'),
+                ChecklistCard(
+                  items: t.checklist,
+                  onChanged: (c) => _update(t.copyWith(checklist: c)),
+                ),
+                SectionTitle(
+                  _window == null ? 'Weather now' : 'Weather on your dates',
+                ),
                 FutureBuilder<Forecast>(
                   future: _forecast,
                   builder: (context, snapshot) {

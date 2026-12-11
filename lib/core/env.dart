@@ -19,6 +19,12 @@ abstract final class Env {
     defaultValue: 'en.wikipedia.org',
   );
 
+  // exchange rates from tenge (ExchangeRate-API open access), no key
+  static const ratesHost = String.fromEnvironment(
+    'RATES_HOST',
+    defaultValue: 'open.er-api.com',
+  );
+
   // my trips, CRUD on MockAPI
   static const tripsHost = String.fromEnvironment(
     'TRIPS_HOST',

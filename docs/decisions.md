@@ -22,3 +22,6 @@ what I rejected, why.
 17. **The token only goes to my own server** (`sendToken: true` on one ApiClient), not to every host — Open-Meteo and Wikipedia don't need it, and a header sent to a third party is a leak. *Zhangirkhan*
 18. **Remember the last trip filter by itself**, not a "default filter" setting — the chips are already on the tab, nobody goes to Profile to pick one; TripsModel only calls `onFilterChanged`, main.dart writes prefs, so the model still doesn't know about storage. *Zhangirkhan*
 19. **°F asked from the API** (`temperature_unit`), not converted in the app — one source of truth for the numbers and the unit label. *Zhangirkhan*
+20. **Checklist and expenses inside the trip** (JSON arrays on MockAPI), not separate resources — MockAPI keeps nested arrays; one PUT saves the trip with them, no joins, old trips simply read as empty lists. *Zhangirkhan*
+21. **Optimistic update with rollback for ticks and expenses**, not waiting for the server like the form does — a checkbox that waits 300 ms feels broken; if the PUT fails the old trip comes back and a SnackBar says so. A counter drops answers to older saves. *Zhangirkhan*
+22. **Rates from open.er-api.com** (base KZT), not Frankfurter — the ECB list has no tenge. *Zhangirkhan*

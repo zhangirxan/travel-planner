@@ -130,4 +130,24 @@ void main() {
       expect(f.unit, '°F');
     },
   );
+
+  test(
+    'trip dates -> start_date / end_date instead of forecast_days',
+    () async {
+      Uri? asked;
+      final repo = _repo((req) async {
+        asked = req.url;
+        return http.Response(forecastJson, 200);
+      });
+
+      await repo.forecast(
+        Destination.fromJson(jsonDecode(almatyJson) as Map<String, dynamic>),
+        days: (from: DateTime(2026, 12, 17), to: DateTime(2026, 12, 20)),
+      );
+
+      expect(asked?.queryParameters['start_date'], '2026-12-17');
+      expect(asked?.queryParameters['end_date'], '2026-12-20');
+      expect(asked?.queryParameters.containsKey('forecast_days'), isFalse);
+    },
+  );
 }

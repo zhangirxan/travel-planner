@@ -13,6 +13,7 @@ import 'features/destinations/destinations_cache.dart';
 import 'features/destinations/destinations_model.dart';
 import 'features/destinations/fake_destination_repository.dart';
 import 'features/destinations/photo_repository.dart';
+import 'features/money/rates_repository.dart';
 import 'features/settings/settings_model.dart';
 import 'features/trips/fake_trip_repository.dart';
 import 'features/trips/trip_repository.dart';
@@ -38,6 +39,7 @@ Future<void> main() async {
   // composition root: the only place that names the real classes
   final geo = ApiClient(store, host: Env.geoHost);
   final weather = ApiClient(store, host: Env.weatherHost);
+  final ratesApi = ApiClient(store, host: Env.ratesHost);
   final wiki = ApiClient(store, host: Env.photosHost, basePath: '/api/rest_v1');
   final tripsApi =
       ApiClient(store, host: devHost ?? Env.tripsHost, sendToken: true)
@@ -50,6 +52,9 @@ Future<void> main() async {
   final PhotoRepository photos = Env.useFakes
       ? const NoPhotoRepository()
       : WikipediaPhotoRepository(wiki);
+  final RatesRepository rates = Env.useFakes
+      ? const FakeRatesRepository()
+      : HttpRatesRepository(ratesApi);
   final TripRepository trips = Env.useFakes
       ? FakeTripRepository()
       : HttpTripRepository(tripsApi);
@@ -70,6 +75,7 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider.value(value: auth),
         Provider<PhotoRepository?>.value(value: photos),
+        Provider<RatesRepository?>.value(value: rates),
         ChangeNotifierProvider(create: (_) => DestinationsModel(destinations)),
         ChangeNotifierProvider(
           create: (_) => TripsModel(

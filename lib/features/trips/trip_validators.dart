@@ -10,6 +10,15 @@ String? validateBudget(String? v) {
   return null;
 }
 
+// an expense: like a budget, but 0 makes no sense
+String? validateExpense(String? v) {
+  if ((v ?? '').trim().isEmpty) return 'Enter the amount';
+  final budget = validateBudget(v);
+  if (budget != null) return budget;
+  final n = num.parse((v ?? '').trim().replaceAll(' ', ''));
+  return n == 0 ? 'More than 0' : null;
+}
+
 // depends on another field: shown under the end date
 String? validateEndDate(DateTime? start, DateTime? end) {
   if (end == null) return 'Pick the last day';

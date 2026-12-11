@@ -5,6 +5,8 @@ import '../../core/widgets/api_error_view.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/loading_view.dart';
 import '../../core/widgets/stale_banner.dart';
+import '../trips/trips_model.dart';
+import '../trips/widgets/next_trip_card.dart';
 import 'destinations_model.dart';
 import 'widgets/destinations_list.dart';
 
@@ -77,6 +79,23 @@ class _Results extends StatelessWidget {
     if (error != null) return ApiErrorView(error, onRetry: m.retry);
     // first launch: nothing typed yet, say what to do
     if (m.query.isEmpty) {
+      // the countdown to my nearest trip, from the trips server
+      final next = context.watch<TripsModel>().next;
+      if (next != null) {
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            NextTripCard(next),
+            const SizedBox(height: 32),
+            const Icon(Icons.travel_explore, size: 40),
+            const SizedBox(height: 8),
+            const Text(
+              'Search a city to plan the next one',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        );
+      }
       return const EmptyView(
         icon: Icons.travel_explore,
         text: 'Search a city to start planning a trip',

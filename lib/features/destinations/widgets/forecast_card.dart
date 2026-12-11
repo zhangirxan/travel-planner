@@ -54,11 +54,25 @@ class ForecastCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                for (final d in forecast.days.take(7))
-                  Expanded(child: _Day(d.date, d.min, d.max)),
-              ],
+            // a long trip: the days scroll sideways
+            // 3 days fill the width; a long trip's days scroll sideways
+            LayoutBuilder(
+              builder: (context, box) {
+                final n = forecast.days.length;
+                final w = n == 0 ? 64.0 : (box.maxWidth / n).clamp(64.0, 200.0);
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final d in forecast.days)
+                        SizedBox(
+                          width: w,
+                          child: _Day(d.date, d.min, d.max, d.code),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -69,11 +83,12 @@ class ForecastCard extends StatelessWidget {
 
 // one column of the week: Fri / -5° / -8°
 class _Day extends StatelessWidget {
-  const _Day(this.date, this.min, this.max);
+  const _Day(this.date, this.min, this.max, this.code);
 
   final DateTime date;
   final double min;
   final double max;
+  final int? code;
 
   static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -84,9 +99,13 @@ class _Day extends StatelessWidget {
     return Column(
       children: [
         Text(
-          _names[date.weekday - 1],
+          '${_names[date.weekday - 1]} ${date.day}',
           style: text.labelMedium?.copyWith(color: on),
         ),
+        if (code case final c?) ...[
+          const SizedBox(height: 4),
+          Icon(weatherIcon(c), size: 20, color: on),
+        ],
         const SizedBox(height: 4),
         Text(
           '${max.round()}°',
