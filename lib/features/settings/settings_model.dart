@@ -42,6 +42,13 @@ class SettingsModel extends ChangeNotifier {
     await _prefs.setString('avatarPath', path);
   }
 
+  // back to the empty person icon; the screen deletes the file itself
+  Future<void> removeAvatar() async {
+    _avatarPath = null;
+    notifyListeners();
+    await _prefs.remove('avatarPath');
+  }
+
   Future<void> setDevHost(String? host) async {
     _devHost = host;
     notifyListeners();

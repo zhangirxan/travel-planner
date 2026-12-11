@@ -3,6 +3,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.2.2+7] — 2026-12-11
+
+### Added
+- Remove the profile photo (Profile → photo → Remove photo). Asks first, deletes the file from Documents, drops it from the image cache and the prefs; the person icon comes back.
+
 ## [1.2.1+6] — 2026-12-11
 
 ### Added

@@ -83,6 +83,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await context.read<SettingsModel>().setAvatar(path);
   }
 
+  // asks first: the photo file is deleted, there is no undo
+  Future<void> _removePhoto(File file) async {
+    final settings = context.read<SettingsModel>();
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove the photo?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (!(yes ?? false)) return;
+    await FileImage(file).evict(); // the cached picture would stay on screen
+    if (await file.exists()) await file.delete();
+    await settings.removeAvatar();
+    if (mounted) _say('Photo removed');
+  }
+
   @override
   Widget build(BuildContext context) {
     final path = context.watch<SettingsModel>().avatarPath;
@@ -112,6 +138,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: const Icon(Icons.photo_camera),
               label: const Text('Take photo'),
             ),
+            if (hasPhoto) ...[
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () => _removePhoto(file),
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Remove photo'),
+              ),
+            ],
           ],
         ),
       ),

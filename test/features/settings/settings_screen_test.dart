@@ -64,4 +64,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.signedIn, isTrue);
   });
+
+  test('removeAvatar: no path in the model, none in prefs', () async {
+    final prefs = SharedPreferencesAsync();
+    final settings = SettingsModel(prefs, dark: false);
+    await settings.setAvatar('/docs/avatar.jpg');
+
+    await settings.removeAvatar();
+
+    expect(settings.avatarPath, isNull);
+    expect(await prefs.getString('avatarPath'), isNull);
+  });
 }
