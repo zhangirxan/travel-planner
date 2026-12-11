@@ -27,6 +27,7 @@ Future<void> main() async {
   final dark = await prefs.getBool('darkMode') ?? false;
   final filter = await prefs.getString('tripFilter'); // String?
   final avatar = await prefs.getString('avatarPath');
+  final fahrenheit = await prefs.getBool('fahrenheit') ?? false;
   // the developer host switch only exists in debug builds
   final devHost = kDebugMode ? await prefs.getString('devTripsHost') : null;
 
@@ -53,7 +54,7 @@ Future<void> main() async {
       ? FakeTripRepository()
       : HttpTripRepository(tripsApi);
 
-  final defaultFilter = filter == null ? null : TripStatus.fromName(filter);
+  final lastFilter = filter == null ? null : TripStatus.fromName(filter);
 
   runApp(
     MultiProvider(
@@ -62,7 +63,7 @@ Future<void> main() async {
           create: (_) => SettingsModel(
             prefs,
             dark: dark,
-            defaultFilter: defaultFilter,
+            fahrenheit: fahrenheit,
             avatarPath: avatar,
             devHost: devHost,
           ),
@@ -71,7 +72,14 @@ Future<void> main() async {
         Provider<PhotoRepository?>.value(value: photos),
         ChangeNotifierProvider(create: (_) => DestinationsModel(destinations)),
         ChangeNotifierProvider(
-          create: (_) => TripsModel(trips, filter: defaultFilter)..load(),
+          create: (_) => TripsModel(
+            trips,
+            filter: lastFilter,
+            // remembered by itself, no setting for it
+            onFilterChanged: (s) => s == null
+                ? prefs.remove('tripFilter')
+                : prefs.setString('tripFilter', s.name),
+          )..load(),
         ),
       ],
       child: const App(),

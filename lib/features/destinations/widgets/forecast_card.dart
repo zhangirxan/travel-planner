@@ -40,7 +40,7 @@ class ForecastCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${forecast.temperature.round()}°C',
+                        '${forecast.temperature.round()}${forecast.unit}',
                         style: text.displaySmall?.copyWith(color: on),
                       ),
                       Text(

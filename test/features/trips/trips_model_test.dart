@@ -91,4 +91,14 @@ void main() {
 
     expect(m.items, hasLength(1));
   });
+
+  test('a filter tap is reported, main.dart saves it for the next launch', () {
+    final saved = <TripStatus?>[];
+    final m = TripsModel(FakeTripRepository(), onFilterChanged: saved.add);
+
+    m.setFilter(TripStatus.booked);
+    m.setFilter(null);
+
+    expect(saved, [TripStatus.booked, null]);
+  });
 }

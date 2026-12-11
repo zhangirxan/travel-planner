@@ -1,14 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../trips/trip_status.dart';
-
 // small values that are not secret: prefs. read in main() before runApp
 class SettingsModel extends ChangeNotifier {
   SettingsModel(
     this._prefs, {
     required this._dark,
-    this._defaultFilter,
+    this._fahrenheit = false,
     this._avatarPath,
     this._devHost,
   });
@@ -16,12 +14,12 @@ class SettingsModel extends ChangeNotifier {
   final SharedPreferencesAsync _prefs;
 
   bool _dark;
-  TripStatus? _defaultFilter;
+  bool _fahrenheit; // the weather in °F: asked from Open-Meteo, not converted
   String? _avatarPath;
   String? _devHost; // debug builds only
 
   bool get dark => _dark;
-  TripStatus? get defaultFilter => _defaultFilter;
+  bool get fahrenheit => _fahrenheit;
   String? get avatarPath => _avatarPath;
   String? get devHost => _devHost;
 
@@ -32,14 +30,10 @@ class SettingsModel extends ChangeNotifier {
     await _prefs.setBool('darkMode', v);
   }
 
-  Future<void> setDefaultFilter(TripStatus? s) async {
-    _defaultFilter = s;
+  Future<void> setFahrenheit(bool v) async {
+    _fahrenheit = v;
     notifyListeners();
-    if (s == null) {
-      await _prefs.remove('tripFilter');
-    } else {
-      await _prefs.setString('tripFilter', s.name);
-    }
+    await _prefs.setBool('fahrenheit', v);
   }
 
   Future<void> setAvatar(String path) async {

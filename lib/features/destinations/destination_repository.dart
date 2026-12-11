@@ -12,7 +12,7 @@ typedef DestinationsResult = ({
 
 abstract interface class DestinationRepository {
   Future<DestinationsResult> search(String query);
-  Future<Forecast> forecast(Destination destination);
+  Future<Forecast> forecast(Destination destination, {bool fahrenheit = false});
 }
 
 // two public Open-Meteo APIs: geocoding for the search, forecast for the weather
@@ -53,7 +53,10 @@ class HttpDestinationRepository implements DestinationRepository {
   }
 
   @override
-  Future<Forecast> forecast(Destination destination) async {
+  Future<Forecast> forecast(
+    Destination destination, {
+    bool fahrenheit = false,
+  }) async {
     final json = await _weather.get(
       _weather.uri('/v1/forecast', {
         'latitude': '${destination.latitude}',
@@ -62,6 +65,8 @@ class HttpDestinationRepository implements DestinationRepository {
         'daily': 'temperature_2m_max,temperature_2m_min',
         'timezone': 'auto',
         'forecast_days': '3',
+        // the server converts; the unit comes back in current_units
+        if (fahrenheit) 'temperature_unit': 'fahrenheit',
       }),
     );
     return _parse(

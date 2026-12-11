@@ -104,11 +104,16 @@ class FakeDestinationRepository implements DestinationRepository {
   }
 
   @override
-  Future<Forecast> forecast(Destination destination) async {
+  Future<Forecast> forecast(
+    Destination destination, {
+    bool fahrenheit = false,
+  }) async {
     await _wait();
     // same city -> same weather, so screens and tests are predictable
-    final base = (destination.id % 30) - 10.0;
+    final c = (destination.id % 30) - 10.0;
+    final base = fahrenheit ? c * 9 / 5 + 32 : c;
     return Forecast(
+      unit: fahrenheit ? '°F' : '°C',
       temperature: base,
       weatherCode: destination.id % 4,
       windSpeed: 12,

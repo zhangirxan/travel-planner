@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -6,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:travel_planner/core/api/api_client.dart';
 import 'package:travel_planner/core/api/api_exception.dart';
+import 'package:travel_planner/features/destinations/destination.dart';
 import 'package:travel_planner/features/destinations/destination_repository.dart';
 
 import '../../fakes/json_samples.dart';
@@ -102,4 +104,30 @@ void main() {
     final repo = _repo((_) async => http.Response(broken, 200));
     expect(repo.search('a'), throwsA(isA<BadResponseException>()));
   });
+
+  test(
+    '°F: the API is asked for fahrenheit, the unit comes from current_units',
+    () async {
+      Uri? asked;
+      final repo = _repo((req) async {
+        asked = req.url;
+        return http.Response(
+          forecastJson.replaceFirst(
+            '"current":',
+            '"current_units":{"temperature_2m":"°F"},"current":',
+          ),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+
+      final f = await repo.forecast(
+        Destination.fromJson(jsonDecode(almatyJson) as Map<String, dynamic>),
+        fahrenheit: true,
+      );
+
+      expect(asked?.queryParameters['temperature_unit'], 'fahrenheit');
+      expect(f.unit, '°F');
+    },
+  );
 }

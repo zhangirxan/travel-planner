@@ -8,6 +8,7 @@ import '../destinations/destinations_model.dart';
 import '../destinations/forecast.dart';
 import '../destinations/widgets/photo_app_bar.dart';
 import '../destinations/widgets/forecast_card.dart';
+import '../settings/settings_model.dart';
 import 'confirm_delete.dart';
 import 'trip.dart';
 import 'widgets/trip_facts.dart';
@@ -31,7 +32,10 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _forecast = context.read<DestinationsModel>().forecastFor(_trip.place);
+    _forecast = context.read<DestinationsModel>().forecastFor(
+      _trip.place,
+      fahrenheit: context.read<SettingsModel?>()?.fahrenheit ?? false,
+    );
   }
 
   void _say(String text) =>

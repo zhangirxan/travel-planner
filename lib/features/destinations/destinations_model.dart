@@ -67,7 +67,8 @@ class DestinationsModel extends ChangeNotifier {
   Future<void> retry() => search(query);
 
   // the detail screen keeps this Future in a field, not in build
-  Future<Forecast> forecastFor(Destination d) => _repo.forecast(d);
+  Future<Forecast> forecastFor(Destination d, {bool fahrenheit = false}) =>
+      _repo.forecast(d, fahrenheit: fahrenheit);
 
   @override
   void dispose() {

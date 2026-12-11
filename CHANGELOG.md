@@ -3,6 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.2.1+6] — 2026-12-11
+
+### Added
+- Weather in °C or °F (Profile → Units). Open-Meteo converts on the server (`temperature_unit=fahrenheit`), the unit shown is the one in its `current_units`.
+
+### Changed
+- "My trips open with" setting removed — the chips on the tab already filter. Instead the last chip you picked is remembered by itself and comes back on the next launch (`TripsModel.onFilterChanged` → prefs in `main.dart`).
+- Profile screen in cards: a big photo on top, Preferences, App; Sign out in red.
+
 ## [1.2.0+5] — 2026-12-11
 
 ### Added

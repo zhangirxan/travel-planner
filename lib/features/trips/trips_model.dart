@@ -6,8 +6,12 @@ import 'trip_repository.dart';
 import 'trip_status.dart';
 
 class TripsModel extends ChangeNotifier {
-  TripsModel(this._repo, {DateTime Function()? clock, this.filter})
-    : _clock = clock ?? DateTime.now;
+  TripsModel(
+    this._repo, {
+    DateTime Function()? clock,
+    this.filter,
+    this.onFilterChanged,
+  }) : _clock = clock ?? DateTime.now;
 
   final TripRepository _repo;
   final DateTime Function() _clock; // tests pass a fixed date
@@ -16,6 +20,8 @@ class TripsModel extends ChangeNotifier {
   ApiException? error;
   bool loading = false;
   TripStatus? filter; // null = all
+  // main.dart saves it to prefs: the next launch opens with the same chip
+  final void Function(TripStatus?)? onFilterChanged;
 
   // what the list shows: filtered, sorted by start date, a new list each time
   List<Trip> get visible {
@@ -39,6 +45,7 @@ class TripsModel extends ChangeNotifier {
   void setFilter(TripStatus? status) {
     filter = status;
     notifyListeners();
+    onFilterChanged?.call(status);
   }
 
   Future<void> load() async {

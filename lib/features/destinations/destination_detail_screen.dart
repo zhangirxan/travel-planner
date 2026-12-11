@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/links.dart';
 import '../../core/widgets/info_row.dart';
 import '../../core/routes.dart';
+import '../settings/settings_model.dart';
 import '../trips/trip.dart';
 import '../trips/trips_model.dart';
 import 'destination.dart';
@@ -34,8 +35,10 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
     _forecast = _load();
   }
 
-  Future<Forecast> _load() =>
-      context.read<DestinationsModel>().forecastFor(widget.destination);
+  Future<Forecast> _load() => context.read<DestinationsModel>().forecastFor(
+    widget.destination,
+    fahrenheit: context.read<SettingsModel?>()?.fahrenheit ?? false,
+  );
 
   void _retry() => setState(() => _forecast = _load());
 

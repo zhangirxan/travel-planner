@@ -8,12 +8,14 @@ class Forecast {
     required this.weatherCode,
     required this.windSpeed,
     required this.days,
+    this.unit = '°C',
   });
 
   final double temperature;
   final int weatherCode;
   final double windSpeed;
   final List<DayForecast> days;
+  final String unit; // "°C" or "°F", as the server says
 
   // WMO weather code -> words. derived here, not in build()
   String get description => switch (weatherCode) {
@@ -36,7 +38,9 @@ class Forecast {
     final dates = daily['time'] as List<dynamic>;
     final mins = daily['temperature_2m_min'] as List<dynamic>;
     final maxs = daily['temperature_2m_max'] as List<dynamic>;
+    final units = json['current_units'] as Map<String, dynamic>?;
     return Forecast(
+      unit: units?['temperature_2m'] as String? ?? '°C',
       temperature: (current['temperature_2m'] as num).toDouble(),
       weatherCode: (current['weather_code'] as num).toInt(),
       windSpeed: (current['wind_speed_10m'] as num).toDouble(),
