@@ -15,6 +15,7 @@ import '../../fakes/memory_secure_store.dart';
 ApiClient _api(MockClientHandler handler, {String? token}) => ApiClient(
   MemorySecureStore(token),
   host: 'trips.test',
+  sendToken: true,
   client: MockClient(handler),
 );
 

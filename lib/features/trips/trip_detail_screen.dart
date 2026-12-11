@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
-import '../../core/format.dart';
+import '../../core/widgets/info_row.dart';
 import '../../core/routes.dart';
 import '../destinations/destinations_model.dart';
 import '../destinations/forecast.dart';
+import '../destinations/widgets/photo_app_bar.dart';
 import '../destinations/widgets/forecast_card.dart';
 import 'confirm_delete.dart';
 import 'trip.dart';
+import 'widgets/trip_facts.dart';
 import 'trips_model.dart';
 
 // a trip from my server + the weather of its city from the public API
@@ -64,56 +66,61 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final t = _trip;
-    final days = t.daysUntil(DateTime.now());
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${t.place.flag} ${t.cityName}'),
-        actions: [
-          IconButton(
-            tooltip: 'Duplicate',
-            icon: const Icon(Icons.copy),
-            onPressed: _busy ? null : () => _edit(duplicate: true),
+      body: CustomScrollView(
+        slivers: [
+          PhotoAppBar(
+            place: t.place,
+            title: '${t.place.flag} ${t.cityName}',
+            actions: _actions(),
           ),
-          IconButton(
-            tooltip: 'Edit',
-            icon: const Icon(Icons.edit),
-            onPressed: _busy ? null : _edit,
-          ),
-          IconButton(
-            tooltip: 'Delete',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _busy ? null : _delete,
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(t.country, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text('${ymd(t.startDate)} → ${ymd(t.endDate)} · ${t.nights} nights'),
-          Text(days >= 0 ? 'In $days days' : 'Started ${-days} days ago'),
-          Text('Budget ${money(t.budget)} · ${t.status.label}'),
-          if (t.rating case final r?) Text('Rating ${'★' * r}${'☆' * (5 - r)}'),
-          if (t.notes case final n?) ...[const SizedBox(height: 8), Text(n)],
-          const SizedBox(height: 16),
-          Text('Weather now', style: Theme.of(context).textTheme.titleSmall),
-          FutureBuilder<Forecast>(
-            future: _forecast,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return const ListTile(
-                  leading: Icon(Icons.cloud_off),
-                  title: Text('Weather is not available offline'),
-                );
-              }
-              final f = snapshot.data;
-              if (f == null) return const LinearProgressIndicator();
-              return ForecastCard(f);
-            },
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverList.list(
+              children: [
+                TripFacts(t),
+                if (t.notes case final n? when n.trim().isNotEmpty) ...[
+                  const SectionTitle('Notes'),
+                  TripNotes(n),
+                ],
+                const SectionTitle('Weather now'),
+                FutureBuilder<Forecast>(
+                  future: _forecast,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return const ListTile(
+                        leading: Icon(Icons.cloud_off),
+                        title: Text('Weather is not available offline'),
+                      );
+                    }
+                    final f = snapshot.data;
+                    if (f == null) return const LinearProgressIndicator();
+                    return ForecastCard(f);
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+
+  List<Widget> _actions() => [
+    IconButton(
+      tooltip: 'Duplicate',
+      icon: const Icon(Icons.copy),
+      onPressed: _busy ? null : () => _edit(duplicate: true),
+    ),
+    IconButton(
+      tooltip: 'Edit',
+      icon: const Icon(Icons.edit),
+      onPressed: _busy ? null : _edit,
+    ),
+    IconButton(
+      tooltip: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      onPressed: _busy ? null : _delete,
+    ),
+  ];
 }

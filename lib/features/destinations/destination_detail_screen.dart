@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/links.dart';
+import '../../core/widgets/info_row.dart';
 import '../../core/routes.dart';
 import '../trips/trip.dart';
 import '../trips/trips_model.dart';
 import 'destination.dart';
 import 'destinations_model.dart';
 import 'forecast.dart';
+import 'widgets/city_facts.dart';
 import 'widgets/forecast_section.dart';
+import 'widgets/photo_app_bar.dart';
 import 'widgets/trips_here.dart';
 
 class DestinationDetailScreen extends StatefulWidget {
@@ -65,28 +68,26 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
     // the join: my trips (CRUD server) for this city (public catalogue)
     final mine = context.watch<TripsModel>().tripsFor(d.id);
     return Scaffold(
-      appBar: AppBar(title: Text('${d.flag} ${d.name}')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _plan,
         icon: const Icon(Icons.add),
         label: const Text('Plan a trip'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-        children: [
-          Text(d.subtitle, style: Theme.of(context).textTheme.titleMedium),
-          if (d.population case final p?) Text('Population $p'),
-          if (d.timezone case final tz?) Text('Time zone $tz'),
-          const SizedBox(height: 12),
-          ForecastSection(future: _forecast, onRetry: _retry),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.map_outlined),
-            title: const Text('Open in OpenStreetMap'),
-            onTap: _openMap,
+      body: CustomScrollView(
+        slivers: [
+          PhotoAppBar(place: d, title: '${d.flag} ${d.name}'),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            sliver: SliverList.list(
+              children: [
+                CityFacts(d, onOpenMap: _openMap),
+                const SectionTitle('Weather now'),
+                ForecastSection(future: _forecast, onRetry: _retry),
+                const SectionTitle('Your trips here'),
+                TripsHere(mine),
+              ],
+            ),
           ),
-          const Divider(),
-          TripsHere(mine),
         ],
       ),
     );

@@ -33,7 +33,11 @@ class TripsList extends StatelessWidget {
     key: ValueKey(trip.id),
     direction: DismissDirection.endToStart,
     background: Container(
-      color: Theme.of(context).colorScheme.errorContainer,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: 24),
       child: const Icon(Icons.delete_outline),
@@ -51,16 +55,16 @@ class TripsList extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisExtent: 88,
+              mainAxisExtent: 150, // a TripTile card: 3 lines + padding
             ),
             itemCount: trips.length,
             itemBuilder: (context, i) => _item(context, trips[i]),
           );
         }
-        return ListView.separated(
+        return ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           itemCount: trips.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, i) => _item(context, trips[i]),
         );
       },

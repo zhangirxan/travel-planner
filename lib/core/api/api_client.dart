@@ -16,6 +16,7 @@ class ApiClient {
     required this.host,
     this.basePath = '',
     this.timeout = const Duration(seconds: 10),
+    this.sendToken = false,
     http.Client? client,
   }) : _client = client ?? http.Client();
 
@@ -24,6 +25,8 @@ class ApiClient {
   final String host;
   final String basePath;
   final Duration timeout;
+  // only my trips server gets the token, never Open-Meteo or Wikipedia
+  final bool sendToken;
 
   // main.dart sets this: a 401 anywhere sends the user back to login
   void Function()? onUnauthorized;
@@ -35,7 +38,8 @@ class ApiClient {
   Future<Map<String, String>> _headers({bool json = false}) async => {
     'Accept': 'application/json',
     if (json) 'Content-Type': 'application/json',
-    if (await _store.readToken() case final t?) 'Authorization': 'Bearer $t',
+    if (sendToken)
+      if (await _store.readToken() case final t?) 'Authorization': 'Bearer $t',
   };
 
   Future<dynamic> get(Uri uri) async {

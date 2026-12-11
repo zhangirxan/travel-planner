@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/routes.dart';
 import '../destination.dart';
+import 'city_photo.dart';
 
 class DestinationTile extends StatelessWidget {
   const DestinationTile(this.destination, {super.key});
@@ -11,7 +12,7 @@ class DestinationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Text(destination.flag, style: const TextStyle(fontSize: 28)),
+      leading: CityPhoto.avatar(destination),
       title: Text(destination.name),
       subtitle: Text(destination.subtitle),
       trailing: const Icon(Icons.chevron_right),

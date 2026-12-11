@@ -13,6 +13,12 @@ abstract final class Env {
     defaultValue: 'api.open-meteo.com',
   );
 
+  // city photos (Wikipedia page summary), public, no key
+  static const photosHost = String.fromEnvironment(
+    'PHOTOS_HOST',
+    defaultValue: 'en.wikipedia.org',
+  );
+
   // my trips, CRUD on MockAPI
   static const tripsHost = String.fromEnvironment(
     'TRIPS_HOST',

@@ -12,6 +12,7 @@ import 'features/destinations/destination_repository.dart';
 import 'features/destinations/destinations_cache.dart';
 import 'features/destinations/destinations_model.dart';
 import 'features/destinations/fake_destination_repository.dart';
+import 'features/destinations/photo_repository.dart';
 import 'features/settings/settings_model.dart';
 import 'features/trips/fake_trip_repository.dart';
 import 'features/trips/trip_repository.dart';
@@ -36,13 +37,18 @@ Future<void> main() async {
   // composition root: the only place that names the real classes
   final geo = ApiClient(store, host: Env.geoHost);
   final weather = ApiClient(store, host: Env.weatherHost);
-  final tripsApi = ApiClient(store, host: devHost ?? Env.tripsHost)
-    // a 401 from my server sends the user back to login
-    ..onUnauthorized = auth.expire;
+  final wiki = ApiClient(store, host: Env.photosHost, basePath: '/api/rest_v1');
+  final tripsApi =
+      ApiClient(store, host: devHost ?? Env.tripsHost, sendToken: true)
+        // a 401 from my server sends the user back to login
+        ..onUnauthorized = auth.expire;
 
   final DestinationRepository destinations = Env.useFakes
       ? FakeDestinationRepository()
       : HttpDestinationRepository(geo, weather, const DestinationsCache());
+  final PhotoRepository photos = Env.useFakes
+      ? const NoPhotoRepository()
+      : WikipediaPhotoRepository(wiki);
   final TripRepository trips = Env.useFakes
       ? FakeTripRepository()
       : HttpTripRepository(tripsApi);
@@ -62,6 +68,7 @@ Future<void> main() async {
           ),
         ),
         ChangeNotifierProvider.value(value: auth),
+        Provider<PhotoRepository?>.value(value: photos),
         ChangeNotifierProvider(create: (_) => DestinationsModel(destinations)),
         ChangeNotifierProvider(
           create: (_) => TripsModel(trips, filter: defaultFilter)..load(),

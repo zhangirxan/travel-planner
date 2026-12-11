@@ -32,9 +32,11 @@ class _TripFormScreenState extends State<TripFormScreen> {
   );
   late final _notes = TextEditingController(text: widget.trip.notes ?? '');
   late final _startText = TextEditingController(
-    text: ymd(widget.trip.startDate),
+    text: niceDate(widget.trip.startDate),
   );
-  late final _endText = TextEditingController(text: ymd(widget.trip.endDate));
+  late final _endText = TextEditingController(
+    text: niceDate(widget.trip.endDate),
+  );
   late DateTime _start = widget.trip.startDate;
   late DateTime _end = widget.trip.endDate;
   late TripStatus _status = widget.trip.status;
@@ -70,10 +72,10 @@ class _TripFormScreenState extends State<TripFormScreen> {
       _dirty = true;
       if (start) {
         _start = picked;
-        _startText.text = ymd(picked);
+        _startText.text = niceDate(picked);
       } else {
         _end = picked;
-        _endText.text = ymd(picked);
+        _endText.text = niceDate(picked);
       }
     });
   }
@@ -89,8 +91,8 @@ class _TripFormScreenState extends State<TripFormScreen> {
       status: _status,
       notes: notes.isEmpty ? null : notes,
       clearNotes: notes.isEmpty,
-      rating: _rating,
-      clearRating: _rating == null,
+      rating: _status == TripStatus.done ? _rating : null,
+      clearRating: _status != TripStatus.done || _rating == null,
     );
     try {
       final saved = await context.read<TripsModel>().save(trip);
@@ -153,10 +155,12 @@ class _TripFormScreenState extends State<TripFormScreen> {
                 value: _status,
                 onChanged: (s) => setState(() => _status = s),
               ),
-              RatingField(
-                value: _rating,
-                onChanged: (r) => setState(() => _rating = r),
-              ),
+              // a rating only makes sense after the trip
+              if (_status == TripStatus.done)
+                RatingField(
+                  value: _rating,
+                  onChanged: (r) => setState(() => _rating = r),
+                ),
               NotesField(controller: _notes),
               const SizedBox(height: 24),
               SaveButton(busy: _saving, onPressed: _save),

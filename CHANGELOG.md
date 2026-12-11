@@ -3,6 +3,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions match `pubspec.yaml`
 and the GitHub Releases.
 
+## [1.2.0+5] — 2026-12-11
+
+### Added
+- City photos from Wikipedia (`photo_repository.dart`): a big photo in the header of the city and trip screens that shrinks into the app bar on scroll, round thumbnails in the search results and the trip list. No photo / offline → the flag. One request per city per run.
+- New look: trips are cards with a coloured status badge; the trip and city screens show facts as rows with icons; the weather card has an icon and a row of days; a "Notes" block of its own.
+- Readable dates everywhere: `17 – 20 Dec 2026 · 3 nights · In 6 days` instead of `2026-12-17 → 2026-12-20`; population as `15.7 M`; budget per night.
+
+### Changed
+- Rating is asked and shown only for a Done trip — a star rating of a trip that hasn't happened made no sense.
+- The login token is sent only to my trips server, no longer to Open-Meteo / Wikipedia (`ApiClient.sendToken`).
+
 ## [1.1.2+4] — 2026-12-11
 
 ### Fixed

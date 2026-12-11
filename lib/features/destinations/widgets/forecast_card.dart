@@ -2,44 +2,104 @@ import 'package:flutter/material.dart';
 
 import '../forecast.dart';
 
+// WMO weather code -> an icon. here, not in Forecast: the model has no Flutter
+IconData weatherIcon(int code) => switch (code) {
+  0 => Icons.wb_sunny_outlined,
+  1 || 2 => Icons.wb_cloudy_outlined,
+  3 => Icons.cloud_outlined,
+  45 || 48 => Icons.foggy,
+  (>= 51 && <= 67) || (>= 80 && <= 82) => Icons.umbrella_outlined,
+  (>= 71 && <= 77) || 85 || 86 => Icons.ac_unit,
+  >= 95 => Icons.thunderstorm_outlined,
+  _ => Icons.help_outline,
+};
+
 class ForecastCard extends StatelessWidget {
   const ForecastCard(this.forecast, {super.key});
 
   final Forecast forecast;
 
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   @override
   Widget build(BuildContext context) {
+    final on = Theme.of(context).colorScheme.onSecondaryContainer;
     final text = Theme.of(context).textTheme;
     return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: Theme.of(context).colorScheme.secondaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${forecast.temperature.round()}°C · ${forecast.description}',
-              style: text.headlineSmall,
-            ),
-            Text(
-              'Wind ${forecast.windSpeed.round()} km/h',
-              style: text.bodySmall,
-            ),
-            const Divider(height: 24),
-            for (final d in forecast.days)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(_days[d.date.weekday - 1])),
-                    Text('${d.min.round()}° / ${d.max.round()}°'),
-                  ],
+            Row(
+              children: [
+                Icon(weatherIcon(forecast.weatherCode), size: 56, color: on),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${forecast.temperature.round()}°C',
+                        style: text.displaySmall?.copyWith(color: on),
+                      ),
+                      Text(
+                        '${forecast.description} · wind '
+                        '${forecast.windSpeed.round()} km/h',
+                        style: text.bodyMedium?.copyWith(color: on),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                for (final d in forecast.days.take(7))
+                  Expanded(child: _Day(d.date, d.min, d.max)),
+              ],
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+// one column of the week: Fri / -5° / -8°
+class _Day extends StatelessWidget {
+  const _Day(this.date, this.min, this.max);
+
+  final DateTime date;
+  final double min;
+  final double max;
+
+  static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  @override
+  Widget build(BuildContext context) {
+    final on = Theme.of(context).colorScheme.onSecondaryContainer;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Text(
+          _names[date.weekday - 1],
+          style: text.labelMedium?.copyWith(color: on),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${max.round()}°',
+          style: text.titleSmall?.copyWith(
+            color: on,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          '${min.round()}°',
+          style: text.bodySmall?.copyWith(color: on.withValues(alpha: 0.7)),
+        ),
+      ],
     );
   }
 }

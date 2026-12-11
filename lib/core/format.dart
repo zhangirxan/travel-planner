@@ -1,16 +1,51 @@
 // small formatters, no intl package needed for these
 
+// for the server and the tests: 2026-12-17
 String ymd(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
 
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+// for people: 17 Dec 2026
+String niceDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+// 17 – 20 Dec 2026, 28 Dec – 3 Jan 2027: the month and year said only once
+String dateRange(DateTime a, DateTime b) {
+  final end = niceDate(b);
+  if (a.year != b.year) return '${niceDate(a)} – $end';
+  if (a.month != b.month) return '${a.day} ${_months[a.month - 1]} – $end';
+  if (a.day == b.day) return end;
+  return '${a.day} – $end';
+}
+
+// Trip.daysUntil -> words
+String whenText(int days) => switch (days) {
+  0 => 'Starts today',
+  1 => 'Starts tomorrow',
+  > 1 => 'In $days days',
+  -1 => 'Started yesterday',
+  _ => 'Started ${-days} days ago',
+};
+
+String nightsText(int n) => n == 1 ? '1 night' : '$n nights';
+
+// 13010112 -> "13.0 M", 25435 -> "25 435"
+String people(int n) =>
+    n >= 1000000 ? '${(n / 1000000).toStringAsFixed(1)} M' : _spaced(n);
+
 // 150000 -> "150 000 ₸"
-String money(double v) {
-  final digits = v.round().toString();
+String money(double v) => '${_spaced(v.round())} ₸';
+
+String _spaced(int n) {
+  final digits = n.toString();
   final out = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
     if (i > 0 && (digits.length - i) % 3 == 0) out.write(' ');
     out.write(digits[i]);
   }
-  return '$out ₸';
+  return out.toString();
 }
 
 String _two(int n) => n.toString().padLeft(2, '0');
